@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050814" />
+  <title>طاولة الملك — شجرة البطولة + قواعد كاميرا متقدمة + إحصائيات (إصدار الفضاء)</title>
+  <style>
+    :root {
+      --bg: #050814;
+      --card: rgba(13, 21, 40, 0.88);
+      --border: rgba(56, 189, 248, 0.16);
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --cyan: #38bdf8;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --blue: #3b82f6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.12), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .container { position: relative; z-index: 1; max-width: 1060px; margin: auto; }
+
+    .https-alert {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .https-alert.show { display: flex; }
+
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 50px; height: 50px; border-radius: 16px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: flex; align-items: center; justify-content: center; font-size: 1.55rem;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+    .brand h1 { margin: 0; font-size: 1.28rem; }
+    .brand small { color: var(--cyan); font-size: 0.83rem; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .card {
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    button, select {
+      border: 0; border-radius: 12px; padding: 10px 14px;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+      color: var(--text); background: #1e293b;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #022c22; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #271500; }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
+    .btn-cyan { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); }
+
+    .telemetry-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    .tel-box {
+      background: rgba(7, 13, 28, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 16px; padding: 10px 14px;
+    }
+    .tel-box small { color: var(--muted); display: block; font-size: 0.76rem; }
+    .tel-box strong { color: #7dd3fc; font-size: 1rem; }
+
+    .coronation-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .cor-box {
+      background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 16px; padding: 12px 14px;
+    }
+    .cor-box small { color: var(--muted); display: block; font-size: 0.78rem; }
+    .cor-box strong { font-size: 1.04rem; color: #fde68a; }
+    .cor-bar { height: 7px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .cor-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #f59e0b); transition: width 0.35s; }
+
+    .wallet-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; }
+    .kpi small { color: var(--muted); font-size: 0.78rem; display: block; }
+    .kpi strong { font-size: 1.18rem; font-weight: 900; color: #fde68a; }
+
+    .rules-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      font-size: 0.88rem; color: #cbd5e1; background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+    }
+    .rules-bar input[type="number"] { width: 74px; background: #0f172a; color: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; font-weight: 700; text-align: center; }
+    .disclaimer { margin-right: auto; font-size: 0.78rem; color: #fcd34d; background: rgba(245, 158, 11, 0.14); padding: 4px 10px; border-radius: 999px; }
+
+    .cam-rules-box {
+      margin-top: 10px; padding: 12px; border-radius: 14px;
+      background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.35);
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.86rem;
+    }
+    .cam-rules-box input[type="number"] {
+      width: 70px; background: #0f172a; color: #fff; border: 1px solid var(--border);
+      border-radius: 9px; padding: 5px 7px; font-weight: 700; text-align: center;
+    }
+    .cam-badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .cam-badge.missing { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+
+    .cam-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .cam-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .cam-stage { position: relative; background: #020617; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; min-height: 220px; display: flex; align-items: center; justify-content: center; }
+    .cam-stage video, .cam-stage img.stream-img { width: 100%; max-height: 360px; object-fit: cover; display: none; }
+    .cam-stage video.active, .cam-stage img.stream-img.active { display: block; }
+    .cam-overlay-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+    .cam-overlay-canvas.active { display: block; }
+    .cam-placeholder { text-align: center; color: var(--muted); padding: 24px 14px; font-size: 0.9rem; }
+    .cam-hud { position: absolute; top: 10px; right: 10px; left: 10px; display: flex; justify-content: space-between; pointer-events: none; gap: 8px; flex-wrap: wrap; }
+    .hud-tag { background: rgba(2, 6, 23, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .ai-bar { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; font-size: 0.85rem; }
+    .snap-strip { display: flex; gap: 10px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+    .snap-card { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; width: 112px; }
+    .snap-thumb { width: 112px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
+
+    .deuce-banner { display: none; margin-bottom: 12px; padding: 10px 14px; border-radius: 14px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; font-weight: 800; text-align: center; font-size: 0.92rem; }
+    .deuce-banner.show { display: block; }
+    .ai-reason { background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.4); color: #dbeafe; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.9rem; }
+
+    .h2h-compare {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.85rem;
+    }
+    @media (max-width: 640px) { .h2h-compare { grid-template-columns: 1fr; text-align: center; } }
+
+    .match-meta-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.88rem; }
+
+    .arena { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
+    @media (max-width: 640px) { .arena { grid-template-columns: 1fr; } .vs-badge { margin: auto; } }
+    .fighter { background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); border-radius: 20px; padding: 18px; text-align: center; transition: border-color 0.25s, box-shadow 0.25s; }
+    .fighter.safe { border-color: rgba(16, 185, 129, 0.55); box-shadow: 0 0 26px rgba(16, 185, 129, 0.13); }
+    .fighter.danger { border-color: rgba(239, 68, 68, 0.45); }
+    .avatar { width: 126px; height: 126px; border-radius: 50%; margin: 0 auto 10px; background: #1e293b; border: 3px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 2.8rem; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .fighter.safe .avatar { border-color: var(--accent); }
+    .fighter.danger .avatar { border-color: var(--danger); }
+    .fighter-name { font-size: 1.24rem; font-weight: 800; }
+    .fighter-wallet { font-size: 0.88rem; color: #fde68a; margin: 4px 0 6px; font-weight: 700; }
+    .status-pill { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; margin-bottom: 8px; }
+    .status-pill.safe { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .status-pill.danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .score-num { font-size: 3.5rem; font-weight: 900; line-height: 1; margin: 8px 0; font-variant-numeric: tabular-nums; }
+    .progress-wrap { height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .progress-bar { height: 100%; width: 0%; background: var(--danger); transition: width 0.2s, background 0.2s; }
+    .fighter.safe .progress-bar { background: var(--accent); }
+    .score-controls { display: flex; gap: 8px; }
+    .btn-plus { flex: 1; padding: 13px; font-size: 1.12rem; }
+    .vs-badge { background: #0f172a; border: 1px solid var(--border); width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--muted); font-size: 0.88rem; }
+    .arena-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-size: 0.86rem; color: var(--muted); }
+
+    .groups-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin: 10px 0; }
+    .group-card { background: rgba(15, 23, 42, 0.84); border: 1px solid var(--border); border-radius: 18px; padding: 12px; }
+    .group-card h4 { margin: 0 0 10px; color: #fde68a; display: flex; justify-content: space-between; }
+    .member-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); margin-bottom: 6px; }
+    .member-left { display: flex; align-items: center; gap: 8px; }
+    .avatar-sm { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #1e293b; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; }
+    .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+    .pill { font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .pill-gold { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    .pill-blue { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .pill-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .match-row.active-match { border-color: var(--accent); box-shadow: 0 0 16px rgba(16, 185, 129, 0.18); }
+
+    .bracket-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+    .bracket-round { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(245, 158, 11, 0.28); border-radius: 18px; padding: 12px; }
+    .bracket-round h4 { margin: 0 0 10px; color: #fde68a; font-size: 0.95rem; }
+    .bracket-match { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .bracket-match.done { border-color: rgba(16, 185, 129, 0.45); }
+    .bracket-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .queue-list-vertical { display: flex; flex-direction: column; gap: 8px; }
+    .queue-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(15, 23, 42, 0.82); border: 1px solid var(--border); padding: 10px 14px; border-radius: 14px; flex-wrap: wrap; }
+    .queue-row-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .queue-rank { width: 28px; height: 28px; border-radius: 50%; background: rgba(16, 185, 129, 0.18); color: #6ee7b7; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.88rem; }
+    .drop-row { border-color: rgba(239, 68, 68, 0.45); background: rgba(127, 29, 29, 0.25); }
+
+    .add-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input[type="text"], input[type="url"], input[type="number"], input[type="password"] { background: #0f172a; color: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; font-size: 0.92rem; outline: none; }
+    input[type="text"], input[type="url"], input[type="password"] { flex: 1; min-width: 170px; }
+    input:focus { border-color: var(--accent); }
+    .file-btn { background: rgba(255, 255, 255, 0.08); border: 1px dashed rgba(255, 255, 255, 0.25); padding: 10px 14px; border-radius: 12px; cursor: pointer; font-size: 0.88rem; }
+    .photo-preview { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #0f172a; display: none; }
+    .photo-preview.show { display: inline-block; }
+
+    .account-box { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    @media (max-width: 640px) { .account-box { grid-template-columns: 1fr; } }
+    .account-card { margin-top: 12px; background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 18px; padding: 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .account-card .avatar { width: 92px; height: 92px; margin: 0; font-size: 2.1rem; }
+
+    .standings-table-wrap { overflow-x: auto; margin-bottom: 12px; }
+    table.standings { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    table.standings th, table.standings td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: right; white-space: nowrap; }
+    table.standings th { color: #fde68a; background: rgba(15, 23, 42, 0.85); }
+
+    .champion-banner {
+      display: none; background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(16, 185, 129, 0.18));
+      border: 1px solid rgba(245, 158, 11, 0.75); border-radius: 20px; padding: 16px; margin-bottom: 14px;
+      align-items: center; gap: 14px; flex-wrap: wrap; animation: crownPulse 2.4s ease-in-out infinite;
+    }
+    .champion-banner.show { display: flex; }
+    .champion-banner .avatar { width: 96px; height: 96px; margin: 0; border-color: var(--gold); }
+    @keyframes crownPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(245, 158, 11, 0); }
+      50% { box-shadow: 0 0 28px rgba(245, 158, 11, 0.28); }
+    }
+
+    .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+    .p-card { background: rgba(15, 23, 42, 0.78); border: 1px solid var(--border); border-radius: 18px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+    .p-card.rank-1 { border-color: rgba(245, 158, 11, 0.65); box-shadow: 0 0 20px rgba(245, 158, 11, 0.12); }
+    .p-card .avatar { width: 84px; height: 84px; margin: 0; flex-shrink: 0; font-size: 2rem; border-width: 2px; }
+    .p-info { flex: 1; min-width: 0; }
+    .p-name { font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .wallet-tag { font-size: 0.82rem; color: #fde68a; background: rgba(245, 158, 11, 0.16); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .b { font-size: 0.73rem; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .b-w { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .b-l { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .b-s { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .b-ach { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
+    .p-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    .log-box { max-height: 190px; overflow: auto; font-size: 0.88rem; color: #cbd5e1; }
+    .log-item { padding: 8px 10px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .log-item:last-child { border-bottom: 0; }
+    .section-title { font-size: 1rem; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    .var-modal { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+    .var-modal.show { display: flex; }
+    .var-box { width: 100%; max-width: 540px; background: #0f172a; border: 1px solid rgba(59, 130, 246, 0.5); border-radius: 22px; padding: 18px; text-align: center; }
+    .var-box img { width: 100%; max-height: 300px; object-fit: contain; border-radius: 14px; background: #020617; margin: 12px 0; }
+
+    body.tv-mode .header-actions .hide-tv,
+    body.tv-mode #leagueCard .add-row,
+    body.tv-mode .hide-tv-card { display: none !important; }
+    body.tv-mode .score-num { font-size: 5rem; }
+    body.tv-mode .avatar { width: 155px; height: 155px; }
+
+    body.broadcast-mode .header-actions .hide-tv,
+    body.broadcast-mode .hide-tv-card,
+    body.broadcast-mode .score-controls,
+    body.broadcast-mode .arena-footer,
+    body.broadcast-mode #leagueCard .add-row,
+    body.broadcast-mode #leagueFixtures { display: none !important; }
+    body.broadcast-mode .score-num { font-size: 5.4rem; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45); z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+  <div class="container">
+    <div class="https-alert" id="httpsAlert">
+      <span>⚠️ التطبيق مفتوح بدون HTTPS. قد تمنع المتصفحات الكاميرا وتثبيت PWA حتى يُرفع على HTTPS.</span>
+      <button class="btn-gold" style="padding:7px 12px;font-size:0.82rem;" onclick="copyLocalServerCmd()">📋 نسخ أمر تشغيل محلي</button>
+    </div>
+
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🛰️</div>
+        <div>
+          <h1>طاولة الملك — إصدار الفضاء</h1>
+          <small id="protocolBadge">شجرة خروج المغلوب • قواعد كاميرا متقدمة • إحصائيات • رادار مداري</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-gold" onclick="toggleTvMode()">📺 وضع التلفاز</button>
+        <button class="btn-blue" onclick="toggleBroadcastMode()">📡 وضع الجمهور</button>
+        <button class="btn-ghost hide-tv" onclick="exportBackup()">⬇️ تصدير</button>
+        <label class="file-btn hide-tv" style="padding:9px 12px;">
+          ⬆️ استيراد
+          <input type="file" accept=".json" hidden onchange="importBackup(this.files[0])" />
+        </label>
+        <button class="btn-ghost hide-tv" id="soundBtn" onclick="toggleSound()">📡 سونار نشط</button>
+        <button class="btn-ghost hide-tv" onclick="undoAction()">↩️ تراجع</button>
+        <button class="btn-danger hide-tv" onclick="resetAll()">تصفير البطولة</button>
+      </div>
+    </header>
+
+    <!-- شريط القياس المداري -->
+    <div class="telemetry-strip">
+      <div class="tel-box"><small>🛰️ حالة المدار</small><strong id="orbitStatus">STANDBY</strong></div>
+      <div class="tel-box"><small>⚡ حرارة الشوط (Rally)</small><strong id="rallyHeat">0.0 pts/m</strong></div>
+      <div class="tel-box"><small>🌌 أعلى تصنيف مداري</small><strong id="topOrbit">—</strong></div>
+      <div class="tel-box"><small>📊 المباريات المنجزة</small><strong id="matchesDone">0</strong></div>
+    </div>
+
+    <!-- مؤشرات التتويج الحية -->
+    <div class="coronation-strip">
+      <div class="cor-box">
+        <small>👑 مؤشر التتويج (الأقرب للقب)</small>
+        <strong id="corLeader">—</strong>
+        <div class="cor-bar"><div class="cor-fill" id="corFill"></div></div>
+      </div>
+      <div class="cor-box">
+        <small>⚡ جاهزية حسم الدوري</small>
+        <strong id="corReadiness">بانتظار المباريات</strong>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;" id="corRemaining">0 مباراة متبقية</div>
+      </div>
+      <div class="cor-box">
+        <small>🔥 سباق السلاسل والإحصائيات</small>
+        <strong id="corStreakLeader">—</strong>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;" id="corHighlightCount">0 سجل</div>
+      </div>
+    </div>
+
+    <!-- بطاقة تتويج البطل -->
+    <div class="champion-banner" id="championBanner">
+      <div class="avatar" id="champAvatar">👑</div>
+      <div style="flex:1;min-width:220px;">
+        <div style="font-size:0.82rem;color:#fde68a;font-weight:800;">👑 ملك طاولة الملك</div>
+        <div style="font-size:1.45rem;font-weight:900;" id="champName">—</div>
+        <div style="font-size:0.9rem;color:#cbd5e1;margin-top:4px;" id="champStats">—</div>
+      </div>
+      <button class="btn-gold" onclick="shareChampionCard()">📤 مشاركة بطاقة البطل</button>
+    </div>
+
+    <!-- حساب اللاعب -->
+    <div class="card hide-tv-card">
+      <h3 class="section-title">📱 حسابي في جوالي (برقم الحساب)</h3>
+      <div class="account-box">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="accountNoInput" type="number" min="1" placeholder="رقم الحساب (مثال: 1)" style="width:180px;font-weight:700;" onkeydown="if(event.key==='Enter') openAccountByNumber()" />
+          <button class="btn-primary" onclick="openAccountByNumber()">دخول</button>
+          <select id="myAccountSelect" onchange="selectPlayerAccount(this.value)" style="flex:1;min-width:170px;">
+            <option value="">أو اختر اسمك...</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-blue" onclick="copyMyAccountLink()">🔗 نسخ رابط حسابي</button>
+          <button class="btn-ghost" onclick="clearMyAccountFilter()">عرض الكل</button>
+        </div>
+      </div>
+      <div class="account-card" id="myAccountCard"></div>
+    </div>
+
+    <!-- نظام الدوري + المجموعات الذكية + شجرة خروج المغلوب -->
+    <div class="card" id="leagueCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <strong>🏆 نظام الدوري والشجرة الذكية</strong>
+        <div class="add-row" style="gap:8px;">
+          <select id="modeSelect" onchange="switchGameMode(this.value)">
+            <option value="wallet">محفظة وانتظار</option>
+            <option value="league">دوري كامل</option>
+          </select>
+          <select id="groupCountSelect" onchange="rebalanceSmartGroups(); rebuildPendingLeagueFixtures(); saveState(); render();">
+            <option value="2">مجموعتان (Alpha / Beta)</option>
+            <option value="3">3 مجموعات (Alpha / Beta / Gamma)</option>
+            <option value="1">مجموعة واحدة</option>
+          </select>
+          <button class="btn-blue" onclick="pickSmartNextMatch(true)">🤖 اختيار المواجهة بالـ AI</button>
+          <button class="btn-gold" onclick="generatePlayoffBracket()">🌳 توليد شجرة خروج المغلوب</button>
+          <button class="btn-ghost" onclick="generateAiLeague(true)">🔄 إعادة توليد الدوري</button>
+        </div>
+      </div>
+
+      <div class="add-row" style="margin-bottom:10px;">
+        <input id="leaguePlayerNameInput" type="text" placeholder="اسم لاعب الدوري (أضف واحد تلو الآخر)..." onkeydown="if(event.key==='Enter') addSingleLeaguePlayer()" />
+        <img id="leaguePhotoPreview" class="photo-preview" alt="معاينة" />
+        <label class="file-btn">
+          📷 صورة اللاعب
+          <input id="leaguePlayerPhotoInput" type="file" accept="image/*" hidden onchange="previewLeaguePhoto(this.files[0])" />
+        </label>
+        <button class="btn-primary" onclick="addSingleLeaguePlayer()">+ إضافة للمجموعة تلقائياً</button>
+      </div>
+
+      <div id="leagueStatus" style="font-size:0.9rem;color:#fde68a;margin-bottom:10px;">أضف لاعبين واحداً تلو الآخر ليوزّعهم الذكاء الاصطناعي.</div>
+      <div class="groups-grid" id="smartGroupsGrid"></div>
+
+      <div class="standings-table-wrap">
+        <table class="standings">
+          <thead>
+            <tr>
+              <th>#</th><th>رقم</th><th>اللاعب</th><th>ELO</th><th>لعب</th><th>فاز</th><th>خسر</th>
+              <th>ريمونتادا</th><th>إسقاط كبار</th><th>إضافي %</th><th>نقاط الدوري</th><th>المحفظة</th>
+            </tr>
+          </thead>
+          <tbody id="leagueStandingsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="bracketSection" class="bracket-wrap"></div>
+      <div id="leagueFixtures" class="queue-list-vertical" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- كاميرا + قواعد كاميرا متقدمة -->
+    <div class="card hide-tv-card">
+      <div class="cam-header">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong>🔭 رادار الكاميرا والتحكيم</strong>
+          <span class="cam-badge missing" id="camPresenceBadge">جاري فحص الكاميرا...</span>
+        </div>
+        <div class="cam-controls">
+          <select id="camSelect" onchange="selectCameraDevice(this.value)"><option value="">كاميرا افتراضية</option></select>
+          <button class="btn-primary" id="camToggleBtn" onclick="toggleCamera()">تشغيل الكاميرا</button>
+          <button class="btn-ghost" onclick="detectCameras(true)">🔍 فحص الكاميرات</button>
+          <button class="btn-gold" onclick="takeSnapshot()">📸 لقطة تحكيم (S)</button>
+          <button class="btn-blue" onclick="openVarReview()">🔍 مراجعة VAR (V)</button>
+        </div>
+      </div>
+
+      <div class="cam-rules-box">
+        <label style="display:flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;">
+          <input type="checkbox" id="camManualRulesToggle" onchange="updateCamManualRules()" />
+          🎛️ قوانين يدوية عند توفر الكاميرا
+        </label>
+        <span>هدف النقاط:</span>
+        <input type="number" id="camTargetInput" min="1" max="50" value="10" onchange="updateCamManualRules()" />
+        <span>فرق الحسم:</span>
+        <input type="number" id="camDiffInput" min="1" max="10" value="2" onchange="updateCamManualRules()" />
+        <span>حد البقاء:</span>
+        <input type="number" id="camKeepInput" min="0" max="50" value="5" onchange="updateCamManualRules()" />
+        <span>حد الشوط (ث):</span>
+        <input type="number" id="camShotClockInput" min="0" max="600" value="0" onchange="updateCamManualRules()" />
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="camDisableAiCheckbox" onchange="updateCamManualRules()" />
+          إيقاف AI التلقائي
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="camNoDropCheckbox" onchange="updateCamManualRules()" />
+          إلغاء الهبوط مع الكاميرا
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="camAutoSnapCheckbox" onchange="updateCamManualRules()" />
+          لقطة تلقائية عند الحسم
+        </label>
+      </div>
+
+      <div class="cam-stage" style="margin-top:10px;">
+        <video id="camVideo" autoplay playsinline muted></video>
+        <img id="ipCamImg" class="stream-img" alt="بث كاميرا خارجية" />
+        <canvas id="camOverlayCanvas" class="cam-overlay-canvas"></canvas>
+        <div class="cam-hud" id="camHud" style="display:none;">
+          <span class="hud-tag" id="hudScore">0 - 0</span>
+          <span class="hud-tag" id="hudAiStatus">AI: متوقف</span>
+          <span class="hud-tag" id="hudCamMode">رادار</span>
+        </div>
+        <div class="cam-placeholder" id="camPlaceholder">شغّل الكاميرا لتفعيل المراقبة، أو استخدم أزرار (+1 / −) اليدوية.</div>
+      </div>
+
+      <div class="ai-bar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn-cyan" id="aiToggleBtn" onclick="toggleAiScoring()">🤖 تفعيل AI للنقاط</button>
+          <button class="btn-ghost" id="calBtn" onclick="toggleCalibration()">📐 معايرة الطاولة</button>
+          <label style="display:flex;align-items:center;gap:6px;">الحساسية: <input type="range" id="aiSensitivity" min="15" max="70" value="35" /></label>
+        </div>
+        <small id="activeRulesSummary" style="color:#fde68a;font-weight:700;">القانون النشط: 10 نقاط (فرق 2)</small>
+      </div>
+      <div class="snap-strip" id="snapStrip"></div>
+    </div>
+
+    <!-- المحفظة والقواعد -->
+    <div class="card hide-tv-card">
+      <div class="wallet-bar">
+        <div class="kpi"><small>متصدر المحفظة</small><strong id="topWallet">—</strong></div>
+        <div class="kpi"><small>أطول سلسلة في الجلسة</small><strong id="bestSessionStreak">0</strong></div>
+        <div class="kpi"><small>إجمالي الريمونتادا</small><strong id="totalComebacks">0</strong></div>
+        <div class="kpi"><small>عدد المباريات</small><strong id="matchesCount">0</strong></div>
+      </div>
+      <div class="rules-bar">
+        <span>مكافأة الفوز:</span><input type="number" id="winRewardInput" min="0" step="1" onchange="updateRules()" />
+        <span>خصم الهبوط:</span><input type="number" id="dropPenaltyInput" min="0" step="1" onchange="updateRules()" />
+        <span>مكافأة المفاجأة:</span><input type="number" id="bonusRewardInput" min="0" step="1" onchange="updateRules()" />
+        <button class="btn-ghost" style="padding:7px 11px;font-size:0.82rem;" onclick="resetWalletsOnly()">تصفير المحافظ</button>
+        <span class="disclaimer">رصيد افتراضي للتسلية فقط</span>
+      </div>
+    </div>
+
+    <!-- حلبة اللعب -->
+    <div class="card">
+      <div class="ai-reason" id="aiMatchReasonBox">🤖 أضف لاعبين ليختار الذكاء الاصطناعي المواجهة التالية تلقائياً.</div>
+
+      <div class="h2h-compare">
+        <div id="h2hLeft">اللاعب 1: —</div>
+        <button class="btn-ghost" style="padding:6px 12px;font-size:0.8rem;" onclick="shareH2hCard()">📤 مشاركة H2H</button>
+        <div id="h2hRight">اللاعب 2: —</div>
+      </div>
+
+      <div class="match-meta-bar">
+        <div id="h2hLabel">⚔️ المواجهات المباشرة: —</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <strong id="matchTimerText" style="color:#fde68a;font-variant-numeric:tabular-nums;">⏱️ 00:00</strong>
+          <button class="btn-ghost" style="padding:5px 10px;font-size:0.8rem;" onclick="toggleMatchTimer()" id="timerBtn">تشغيل المؤقت</button>
+          <button class="btn-ghost" style="padding:5px 10px;font-size:0.8rem;" onclick="toggleScoreLock()" id="lockBtn">🔓 قفل النتيجة (L)</button>
+        </div>
+      </div>
+
+      <div class="deuce-banner" id="deuceBanner">⚡ شوط إضافي — لازم فرق نقطتين للحسم</div>
+      <div class="arena">
+        <div class="fighter danger" id="card0">
+          <div class="avatar" id="av0">🏓</div>
+          <div class="fighter-name" id="name0">بانتظار لاعب</div>
+          <div class="fighter-wallet" id="wallet0">المحفظة: 0 وحدة • ELO 1000</div>
+          <div class="status-pill danger" id="pill0">باقي 10</div>
+          <div class="score-num" id="score0">0</div>
+          <div class="progress-wrap"><div class="progress-bar" id="bar0"></div></div>
+          <div class="score-controls">
+            <button class="btn-ghost score-btn" onclick="addPoint(0, -1)">−</button>
+            <button class="btn-primary btn-plus score-btn" onclick="addPoint(0, 1)">+1 نقطة (1)</button>
+          </div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="fighter danger" id="card1">
+          <div class="avatar" id="av1">🏓</div>
+          <div class="fighter-name" id="name1">بانتظار لاعب</div>
+          <div class="fighter-wallet" id="wallet1">المحفظة: 0 وحدة • ELO 1000</div>
+          <div class="status-pill danger" id="pill1">باقي 10</div>
+          <div class="score-num" id="score1">0</div>
+          <div class="progress-wrap"><div class="progress-bar" id="bar1"></div></div>
+          <div class="score-controls">
+            <button class="btn-ghost score-btn" onclick="addPoint(1, -1)">−</button>
+            <button class="btn-primary btn-plus score-btn" onclick="addPoint(1, 1)">+1 نقطة (2)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="arena-footer">
+        <span>اختصارات: [1 / 2] نقاط • [Z] تراجع • [S] لقطة • [V] VAR • [L] قفل</span>
+        <button class="btn-ghost" onclick="swapTablePlayers()">🔀 تبديل أماكن الطاولة</button>
+      </div>
+    </div>
+
+    <!-- الانتظار والهابطون -->
+    <div class="card hide-tv-card">
+      <h3 class="section-title">قائمة الانتظار <small style="color:var(--muted)" id="queueCount">0 لاعب</small></h3>
+      <div class="queue-list-vertical" id="queueList"></div>
+    </div>
+    <div class="card hide-tv-card">
+      <h3 class="section-title">⬇️ الهابطون <small style="color:#fca5a5" id="dropCount">0 لاعب</small></h3>
+      <div class="queue-list-vertical" id="dropList"></div>
+    </div>
+
+    <!-- إضافة لاعب -->
+    <div class="card hide-tv-card">
+      <h3 class="section-title">إضافة فرد جديد للبطولة</h3>
+      <div class="add-row">
+        <input id="nameInput" type="text" placeholder="اكتب اسم اللاعب..." onkeydown="if(event.key==='Enter') addPlayer()" />
+        <label class="file-btn">📷 صورة اللاعب <input id="photoInput" type="file" accept="image/*" hidden onchange="previewMainPhoto(this.files[0])" /></label>
+        <img id="mainPhotoPreview" class="photo-preview" alt="معاينة" />
+        <button class="btn-primary" onclick="addPlayer()">+ إضافة للبطولة</button>
+      </div>
+    </div>
+
+    <!-- لوحة الشرف والإحصائيات -->
+    <div class="card hide-tv-card">
+      <h3 class="section-title">لوحة الشرف والإحصائيات</h3>
+      <div class="players-grid" id="playersGrid"></div>
+    </div>
+
+    <!-- السجل -->
+    <div class="card hide-tv-card">
+      <h3 class="section-title">سجل آخر الأدوار والتحكيم</h3>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+
+  <!-- VAR Modal -->
+  <div class="var-modal" id="varModal">
+    <div class="var-box">
+      <h3 style="margin:0;">🔍 مراجعة الفيديو (VAR)</h3>
+      <small id="varCaption" style="color:var(--muted);">آخر لقطة تحكيم مسجلة</small>
+      <img id="varImg" alt="لقطة VAR" />
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="closeVarReview()">✅ تأكيد</button>
+        <button class="btn-danger" onclick="undoAction();closeVarReview();">↩️ تراجع</button>
+        <button class="btn-ghost" onclick="closeVarReview()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">تم ✅</div>
+
+  <script>
+    const STORAGE_KEY = 'kings_table_pingpong_space_noserve_v1';
+    const DEFAULT_RULES = { targetPoints: 10, minDiff: 2, minKeep: 5 };
+
+    let soundOn = true, scoreLocked = false;
+    let historyStack = [], toastTimer = null;
+    let pendingMainPhoto = '', pendingLeaguePhoto = '';
+    let selectedAccountId = '';
+    let matchSeconds = 0, timerInterval = null, shotClockTimer = null;
+    let matchStartTs = Date.now();
+    let matchTrailedBy = [0, 0];
+    let activeBracketMatch = null;
+
+    let hasCameraDevice = false;
+    let camStream = null, selectedDeviceId = '';
+    let snapshots = [], calibrationMode = false, tableBox = { x: 0.12, y: 0.22, w: 0.76, h: 0.56 };
+    let aiEnabled = false, aiLoopTimer = null, prevFrame = null, aiCooldownUntil = 0;
+    const aiCanvas = document.createElement('canvas'); aiCanvas.width = 160; aiCanvas.height = 90;
+    const aiCtx = aiCanvas.getContext('2d', { willReadFrequently: true });
+
+    let state = loadState();
+
+    function defaultState() {
+      return {
+        rules: { winReward: 10, dropPenalty: 5, bonusReward: 5 },
+        cameraRules: {
+          manualWhenPresent: true,
+          disableAiOnCamera: true,
+          noDropOnCamera: false,
+          autoSnapOnFinish: true,
+          shotClockSec: 0,
+          targetPoints: 10,
+          minDiff: 2,
+          minKeep: 5
+        },
+        matchesCount: 0,
+        poolTotal: 0,
+        bestSessionStreak: 0,
+        allPlayers: [],
+        queueIds: [],
+        cooldownIds: [],
+        tableIds: [null, null],
+        scores: [0, 0],
+        h2h: {},
+        logs: [],
+        league: {
+          enabled: true,
+          groupCount: 2,
+          groups: [],
+          matches: [],
+          championId: null,
+          bracket: { semis: [], final: null }
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...p,
+          rules: { ...defaultState().rules, ...(p.rules || {}) },
+          cameraRules: { ...defaultState().cameraRules, ...(p.cameraRules || {}) },
+          allPlayers: (Array.isArray(p.allPlayers) ? p.allPlayers : []).map(x => ({
+            comebacks: 0, giantKills: 0, overtimeWins: 0, overtimePlayed: 0, bestStreak: 0, elo: 1000, ...x
+          })),
+          queueIds: Array.isArray(p.queueIds) ? p.queueIds : [],
+          cooldownIds: Array.isArray(p.cooldownIds) ? p.cooldownIds : [],
+          tableIds: Array.isArray(p.tableIds) ? p.tableIds.slice(0, 2) : [null, null],
+          scores: Array.isArray(p.scores) ? p.scores.slice(0, 2) : [0, 0],
+          h2h: p.h2h || {},
+          logs: Array.isArray(p.logs) ? p.logs : [],
+          league: {
+            ...defaultState().league,
+            ...(p.league || {}),
+            groups: Array.isArray(p.league?.groups) ? p.league.groups : [],
+            matches: Array.isArray(p.league?.matches) ? p.league.matches : [],
+            bracket: { semis: [], final: null, ...(p.league?.bracket || {}) }
+          }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function getPlayer(id) { return state.allPlayers.find(p => p.id === id) || null; }
+    function getNextAccountNo() { return state.allPlayers.reduce((m, p) => Math.max(m, Number(p.accountNo) || 0), 0) + 1; }
+    function getH2hKey(a, b) { return [a, b].sort().join('__'); }
+
+    function pushHistory() {
+      historyStack.push(JSON.stringify({ state, matchTrailedBy }));
+      if (historyStack.length > 25) historyStack.shift();
+    }
+
+    function getActiveMatchRules() {
+      const cr = state.cameraRules || DEFAULT_RULES;
+      if (hasCameraDevice && cr.manualWhenPresent) {
+        return {
+          targetPoints: Math.max(1, Number(cr.targetPoints) || 10),
+          minDiff: Math.max(1, Number(cr.minDiff) || 2),
+          minKeep: Math.max(0, Number(cr.minKeep) || 5),
+          shotClockSec: Math.max(0, Number(cr.shotClockSec) || 0),
+          noDropOnCamera: !!cr.noDropOnCamera,
+          autoSnapOnFinish: !!cr.autoSnapOnFinish
+        };
+      }
+      return { ...DEFAULT_RULES, shotClockSec: 0, noDropOnCamera: false, autoSnapOnFinish: false };
+    }
+
+    function updateCamManualRules() {
+      state.cameraRules = {
+        manualWhenPresent: camManualRulesToggle.checked,
+        disableAiOnCamera: camDisableAiCheckbox.checked,
+        noDropOnCamera: camNoDropCheckbox.checked,
+        autoSnapOnFinish: camAutoSnapCheckbox.checked,
+        shotClockSec: Math.max(0, Number(camShotClockInput.value) || 0),
+        targetPoints: Math.max(1, Number(camTargetInput.value) || 10),
+        minDiff: Math.max(1, Number(camDiffInput.value) || 2),
+        minKeep: Math.max(0, Number(camKeepInput.value) || 5)
+      };
+      if (hasCameraDevice && state.cameraRules.manualWhenPresent && state.cameraRules.disableAiOnCamera && aiEnabled) {
+        stopAiScoring();
+        showToast('تم إيقاف AI تلقائياً لتفعيل القوانين اليدوية مع الكاميرا');
+      }
+      setupShotClock();
+      saveState();
+      renderArena();
+    }
+
+    function setupShotClock() {
+      if (shotClockTimer) { clearInterval(shotClockTimer); shotClockTimer = null; }
+      const rules = getActiveMatchRules();
+      if (!rules.shotClockSec) return;
+      let left = rules.shotClockSec;
+      shotClockTimer = setInterval(() => {
+        if (!state.tableIds[0] || !state.tableIds[1] || scoreLocked) return;
+        left--;
+        if (left <= 0) {
+          left = rules.shotClockSec;
+          showToast('⏱️ انتهى وقت الشوط المحدد!');
+          if (soundOn) beep(520, 0.2);
+        }
+      }, 1000);
+    }
+
+    async function detectCameras(notify = false) {
+      if (!navigator.mediaDevices?.enumerateDevices) {
+        hasCameraDevice = false;
+        camPresenceBadge.textContent = 'المتصفح لا يدعم فحص الكاميرا';
+        camPresenceBadge.classList.add('missing');
+        return;
+      }
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cams = devices.filter(d => d.kind === 'videoinput');
+        hasCameraDevice = cams.length > 0;
+        camSelect.innerHTML = '<option value="">كاميرا افتراضية</option>' + cams.map((c, i) =>
+          `<option value="${c.deviceId}">${c.label || `كاميرا #${i + 1}`}</option>`
+        ).join('');
+        if (hasCameraDevice) {
+          camPresenceBadge.textContent = `📷 كاميرا متوفرة (${cams.length}) — قواعد متقدمة مفعّلة`;
+          camPresenceBadge.classList.remove('missing');
+        } else {
+          camPresenceBadge.textContent = 'لا توجد كاميرا متصلة';
+          camPresenceBadge.classList.add('missing');
+        }
+        if (notify) showToast(hasCameraDevice ? `تم العثور على ${cams.length} كاميرا` : 'لم يتم العثور على كاميرا');
+      } catch {
+        hasCameraDevice = false;
+        camPresenceBadge.textContent = 'تعذر فحص الكاميرا';
+        camPresenceBadge.classList.add('missing');
+      }
+    }
+
+    async function selectCameraDevice(deviceId) {
+      selectedDeviceId = deviceId || '';
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+        await toggleCamera();
+      }
+    }
+
+    function readPhotoFile(file, cb) {
+      if (!file) return cb('');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const max = 240;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          cb(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewMainPhoto(file) { readPhotoFile(file, d => { pendingMainPhoto = d; mainPhotoPreview.src = d; mainPhotoPreview.classList.toggle('show', !!d); }); }
+    function previewLeaguePhoto(file) { readPhotoFile(file, d => { pendingLeaguePhoto = d; leaguePhotoPreview.src = d; leaguePhotoPreview.classList.toggle('show', !!d); }); }
+
+    function createPlayerObject(name, photo = '') {
+      return {
+        id: 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        accountNo: getNextAccountNo(),
+        name: name.trim(),
+        photo: photo || '',
+        wallet: 0, wins: 0, losses: 0, streak: 0, bestStreak: 0,
+        comebacks: 0, giantKills: 0, overtimeWins: 0, overtimePlayed: 0,
+        elo: 1000, leaguePoints: 0, played: 0
+      };
+    }
+
+    function rebuildPendingLeagueFixtures() {
+      const groups = state.league.groups || [];
+      const doneMatches = (state.league.matches || []).filter(m => m.done);
+      const donePairs = new Set(doneMatches.map(m => getH2hKey(m.p0, m.p1)));
+      const newPending = [];
+      groups.forEach((g) => {
+        const ids = g.playerIds || [];
+        for (let i = 0; i < ids.length; i++) {
+          for (let j = i + 1; j < ids.length; j++) {
+            const key = getH2hKey(ids[i], ids[j]);
+            if (!donePairs.has(key)) {
+              newPending.push({ group: g.name, p0: ids[i], p1: ids[j], done: false, winnerId: null });
+            }
+          }
+        }
+      });
+      state.league.matches = [...doneMatches, ...newPending];
+    }
+
+    function attachPlayerToSystem(player, preferLeague = false) {
+      state.allPlayers.push(player);
+      if (!state.tableIds[0]) state.tableIds[0] = player.id;
+      else if (!state.tableIds[1]) state.tableIds[1] = player.id;
+      else state.queueIds.push(player.id);
+
+      if (preferLeague || state.league.enabled) {
+        rebalanceSmartGroups();
+        rebuildPendingLeagueFixtures();
+        if (!state.tableIds[0] || !state.tableIds[1]) {
+          const pending = (state.league.matches || []).find(m => !m.done);
+          if (pending) {
+            state.tableIds = [pending.p0, pending.p1];
+            state.scores = [0, 0];
+            matchTrailedBy = [0, 0];
+          }
+        }
+      }
+      saveState(); render();
+      showToast(`تمت إضافة ${player.name} (#${player.accountNo}) ✅`);
+    }
+
+    function addPlayer() {
+      const name = nameInput.value.trim();
+      if (!name) return showToast('اكتب اسم اللاعب أولاً');
+      if (state.allPlayers.some(p => p.name.toLowerCase() === name.toLowerCase())) return showToast('الاسم مكرر بالفعل');
+      const p = createPlayerObject(name, pendingMainPhoto);
+      nameInput.value = ''; photoInput.value = ''; pendingMainPhoto = ''; mainPhotoPreview.classList.remove('show');
+      attachPlayerToSystem(p, false);
+    }
+
+    function addSingleLeaguePlayer() {
+      const name = leaguePlayerNameInput.value.trim();
+      if (!name) return showToast('اكتب اسم لاعب الدوري أولاً');
+      if (state.allPlayers.some(p => p.name.toLowerCase() === name.toLowerCase())) return showToast('الاسم مكرر بالفعل');
+      const p = createPlayerObject(name, pendingLeaguePhoto);
+      leaguePlayerNameInput.value = ''; leaguePlayerPhotoInput.value = ''; pendingLeaguePhoto = ''; leaguePhotoPreview.classList.remove('show');
+      attachPlayerToSystem(p, true);
+    }
+
+    function editPlayer(id) {
+      const p = getPlayer(id);
+      if (!p) return;
+      const nextName = prompt('تعديل اسم اللاعب:', p.name);
+      if (nextName === null) return;
+      const trimmed = nextName.trim();
+      if (trimmed) p.name = trimmed;
+      saveState(); render();
+      showToast('تم تحديث بيانات اللاعب ✅');
+      if (confirm('هل تريد تغيير صورة اللاعب أيضاً؟')) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = () => {
+          if (input.files?.[0]) {
+            readPhotoFile(input.files[0], d => { p.photo = d; saveState(); render(); showToast('تم تحديث الصورة ✅'); });
+          }
+        };
+        input.click();
+      }
+    }
+
+    function deletePlayer(id) {
+      const p = getPlayer(id);
+      if (!p) return;
+      if (!confirm(`حذف اللاعب ${p.name} من البطولة؟`)) return;
+      state.allPlayers = state.allPlayers.filter(x => x.id !== id);
+      state.queueIds = state.queueIds.filter(x => x !== id);
+      state.cooldownIds = state.cooldownIds.filter(x => x !== id);
+      state.tableIds = state.tableIds.map(x => x === id ? null : x);
+      if (!state.tableIds[0] && state.queueIds.length) state.tableIds[0] = state.queueIds.shift();
+      if (!state.tableIds[1] && state.queueIds.length) state.tableIds[1] = state.queueIds.shift();
+      state.scores = [0, 0];
+      matchTrailedBy = [0, 0];
+      if (selectedAccountId === id) selectedAccountId = '';
+      if (state.league.championId === id) state.league.championId = null;
+      rebalanceSmartGroups();
+      rebuildPendingLeagueFixtures();
+      saveState(); render();
+      showToast(`تم حذف ${p.name}`);
+    }
+
+    function rebalanceSmartGroups() {
+      const count = Math.max(1, Number(groupCountSelect.value) || 2);
+      state.league.groupCount = count;
+      const names = ['Alpha', 'Beta', 'Gamma'];
+      const sorted = [...state.allPlayers].sort((a, b) => (b.elo || 1000) - (a.elo || 1000));
+      const groups = Array.from({ length: count }, (_, i) => ({ name: names[i] || `S${i + 1}`, playerIds: [] }));
+      sorted.forEach((p, i) => groups[i % count].playerIds.push(p.id));
+      state.league.groups = groups;
+    }
+
+    function generateAiLeague(notify = true) {
+      rebalanceSmartGroups();
+      const groups = state.league.groups || [];
+      const matches = [];
+      groups.forEach((g) => {
+        const ids = g.playerIds || [];
+        for (let i = 0; i < ids.length; i++) {
+          for (let j = i + 1; j < ids.length; j++) {
+            matches.push({ group: g.name, p0: ids[i], p1: ids[j], done: false, winnerId: null });
+          }
+        }
+      });
+      state.league.matches = matches;
+      state.league.championId = null;
+      if (matches.length) {
+        state.tableIds = [matches[0].p0, matches[0].p1];
+        state.scores = [0, 0];
+        matchTrailedBy = [0, 0];
+      }
+      saveState(); render();
+      if (notify) showToast('تم توليد مباريات الدوري 🏆');
+    }
+
+    function generatePlayoffBracket() {
+      const ranked = [...state.allPlayers].sort((a, b) => (b.leaguePoints || 0) - (a.leaguePoints || 0) || (b.elo || 1000) - (a.elo || 1000));
+      if (ranked.length < 2) return showToast('أضف لاعبين على الأقل لتوليد الشجرة');
+      const semis = [];
+      if (ranked.length >= 4) {
+        semis.push({ id: 's0', p0: ranked[0].id, p1: ranked[3].id, done: false, winnerId: null });
+        semis.push({ id: 's1', p0: ranked[1].id, p1: ranked[2].id, done: false, winnerId: null });
+      } else {
+        semis.push({ id: 's0', p0: ranked[0].id, p1: ranked[1].id, done: false, winnerId: null });
+      }
+      state.league.bracket = { semis, final: null };
+      saveState(); renderBracket();
+      showToast('تم توليد شجرة خروج المغلوب 🌳');
+    }
+
+    function startBracketMatch(round, idx) {
+      const b = state.league.bracket;
+      const match = round === 'semis' ? b.semis[idx] : b.final;
+      if (!match || !match.p0 || !match.p1) return;
+      activeBracketMatch = { round, idx };
+      state.tableIds = [match.p0, match.p1];
+      state.scores = [0, 0];
+      matchTrailedBy = [0, 0];
+      matchStartTs = Date.now();
+      aiMatchReasonBox.textContent = `🌳 مواجهة إقصائية (${round === 'semis' ? 'نصف النهائي' : 'النهائي'}): ${getPlayer(match.p0)?.name} ضد ${getPlayer(match.p1)?.name}`;
+      saveState(); render();
+    }
+
+    function advanceBracketWithWinner(winnerId) {
+      if (!activeBracketMatch) return;
+      const b = state.league.bracket;
+      if (activeBracketMatch.round === 'semis') {
+        const m = b.semis[activeBracketMatch.idx];
+        if (m) { m.done = true; m.winnerId = winnerId; }
+        const allSemisDone = b.semis.every(x => x.done && x.winnerId);
+        if (allSemisDone && b.semis.length === 2 && !b.final) {
+          b.final = { id: 'f0', p0: b.semis[0].winnerId, p1: b.semis[1].winnerId, done: false, winnerId: null };
+        }
+      } else if (activeBracketMatch.round === 'final' && b.final) {
+        b.final.done = true;
+        b.final.winnerId = winnerId;
+        state.league.championId = winnerId;
+      }
+      activeBracketMatch = null;
+    }
+
+    function pickSmartNextMatch(notify = false) {
+      const pending = (state.league.matches || []).find(m => !m.done);
+      if (pending) {
+        activeBracketMatch = null;
+        state.tableIds = [pending.p0, pending.p1];
+        state.scores = [0, 0];
+        matchTrailedBy = [0, 0];
+        matchStartTs = Date.now();
+        aiMatchReasonBox.textContent = `🤖 AI اختار مواجهة القطاع ${pending.group}: ${getPlayer(pending.p0)?.name} ضد ${getPlayer(pending.p1)?.name}`;
+        saveState(); render();
+        if (notify) showToast('تم اختيار المواجهة بالـ AI');
+        return;
+      }
+      const pool = state.allPlayers.filter(p => !state.cooldownIds.includes(p.id));
+      const candidates = pool.length >= 2 ? pool : state.allPlayers;
+      if (candidates.length < 2) return showToast('أضف لاعبين على الأقل');
+      const sorted = [...candidates].sort((a, b) => (a.elo || 1000) - (b.elo || 1000));
+      state.tableIds = [sorted[0].id, sorted[sorted.length - 1].id];
+      state.scores = [0, 0];
+      matchTrailedBy = [0, 0];
+      matchStartTs = Date.now();
+      saveState(); render();
+    }
+
+    function switchGameMode(mode) { state.league.enabled = mode === 'league'; saveState(); render(); }
+
+    function addPoint(side, delta) {
+      if (scoreLocked) return showToast('النتيجة مقفلة 🔒');
+      if (!state.tableIds[0] || !state.tableIds[1]) return showToast('أضف لاعبين على الطاولة أولاً');
+      const nextScore = Math.max(0, (state.scores[side] || 0) + delta);
+      state.scores[side] = nextScore;
+      if (soundOn) beep(delta > 0 ? 700 : 380, 0.06);
+
+      const diff = state.scores[0] - state.scores[1];
+      if (diff < 0) matchTrailedBy[0] = Math.max(matchTrailedBy[0], Math.abs(diff));
+      if (diff > 0) matchTrailedBy[1] = Math.max(matchTrailedBy[1], Math.abs(diff));
+
+      checkMatchFinish();
+      saveState(); render();
+    }
+
+    function checkMatchFinish() {
+      const rules = getActiveMatchRules();
+      const [s0, s1] = state.scores;
+      const diff = Math.abs(s0 - s1);
+      if (Math.max(s0, s1) >= rules.targetPoints && diff >= rules.minDiff) {
+        const winSide = s0 > s1 ? 0 : 1;
+        const loseSide = winSide === 0 ? 1 : 0;
+        const winner = getPlayer(state.tableIds[winSide]);
+        const loser = getPlayer(state.tableIds[loseSide]);
+        if (!winner || !loser) return;
+
+        pushHistory();
+
+        const isOvertime = Math.min(s0, s1) >= rules.targetPoints - 1;
+        winner.wins++; winner.streak++; winner.played++;
+        winner.bestStreak = Math.max(winner.bestStreak || 0, winner.streak);
+        winner.leaguePoints = (winner.leaguePoints || 0) + 3;
+        winner.wallet += state.rules.winReward;
+        state.poolTotal += state.rules.winReward;
+
+        if (isOvertime) { winner.overtimeWins = (winner.overtimeWins || 0) + 1; winner.overtimePlayed = (winner.overtimePlayed || 0) + 1; loser.overtimePlayed = (loser.overtimePlayed || 0) + 1; }
+        if (matchTrailedBy[winSide] >= 4) winner.comebacks = (winner.comebacks || 0) + 1;
+        if ((loser.elo || 1000) - (winner.elo || 1000) >= 25) { winner.giantKills = (winner.giantKills || 0) + 1; winner.wallet += state.rules.bonusReward; }
+
+        loser.losses++; loser.streak = 0; loser.played++;
+        const loserScore = state.scores[loseSide];
+        const preventDrop = hasCameraDevice && rules.noDropOnCamera;
+        const dropped = !preventDrop && loserScore < rules.minKeep;
+        if (dropped) {
+          loser.wallet -= state.rules.dropPenalty;
+          if (!state.cooldownIds.includes(loser.id)) state.cooldownIds.push(loser.id);
+        }
+
+        const eloDelta = Math.max(6, Math.round(18 * (1 - 1 / (1 + Math.pow(10, ((loser.elo || 1000) - (winner.elo || 1000)) / 400)))));
+        winner.elo = (winner.elo || 1000) + eloDelta;
+        loser.elo = Math.max(600, (loser.elo || 1000) - eloDelta);
+
+        const hKey = getH2hKey(winner.id, loser.id);
+        state.h2h[hKey] = state.h2h[hKey] || {};
+        state.h2h[hKey][winner.id] = (state.h2h[hKey][winner.id] || 0) + 1;
+
+        const fixture = (state.league.matches || []).find(m => !m.done && ((m.p0 === winner.id && m.p1 === loser.id) || (m.p0 === loser.id && m.p1 === winner.id)));
+        if (fixture) { fixture.done = true; fixture.winnerId = winner.id; }
+
+        advanceBracketWithWinner(winner.id);
+
+        if (rules.autoSnapOnFinish) takeSnapshot();
+
+        state.matchesCount++;
+        state.bestSessionStreak = Math.max(state.bestSessionStreak || 0, winner.bestStreak);
+        state.logs.unshift(`🛰️ <strong>${winner.name}</strong> فاز على <strong>${loser.name}</strong> (${s0}-${s1})${matchTrailedBy[winSide] >= 4 ? ' • ريمونتادا ⚡' : ''}${dropped ? ' • هبوط' : ''}`);
+        state.scores = [0, 0];
+        matchTrailedBy = [0, 0];
+        matchStartTs = Date.now();
+
+        if (dropped) {
+          const nextQ = state.queueIds.shift();
+          state.tableIds[loseSide] = nextQ || null;
+        }
+        if (soundOn) beep(920, 0.18);
+        showToast(`فوز ${winner.name} (${s0}-${s1}) 🏆`);
+      }
+    }
+
+    function undoAction() {
+      const prev = historyStack.pop();
+      if (!prev) return showToast('لا يوجد إجراء للتراجع');
+      const parsed = JSON.parse(prev);
+      state = parsed.state;
+      matchTrailedBy = parsed.matchTrailedBy || [0, 0];
+      saveState(); render();
+      showToast('تم التراجع ↩️');
+    }
+
+    function swapTablePlayers() { state.tableIds = [state.tableIds[1], state.tableIds[0]]; state.scores = [state.scores[1], state.scores[0]]; matchTrailedBy = [matchTrailedBy[1], matchTrailedBy[0]]; saveState(); render(); }
+    function updateRules() { state.rules.winReward = Math.max(0, Number(winRewardInput.value) || 0); state.rules.dropPenalty = Math.max(0, Number(dropPenaltyInput.value) || 0); state.rules.bonusReward = Math.max(0, Number(bonusRewardInput.value) || 0); saveState(); render(); }
+    function resetWalletsOnly() { state.allPlayers.forEach(p => p.wallet = 0); state.poolTotal = 0; saveState(); render(); showToast('تم تصفير المحافظ'); }
+    function resetAll() { if (!confirm('تصفير البطولة بالكامل؟')) return; localStorage.removeItem(STORAGE_KEY); state = defaultState(); historyStack = []; activeBracketMatch = null; render(); showToast('تم تصفير البطولة'); }
+    function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'kings-table-orbital-backup.json'; a.click(); }
+    function importBackup(file) { if (!file) return; const r = new FileReader(); r.onload = () => { try { state = { ...defaultState(), ...JSON.parse(r.result) }; saveState(); render(); showToast('تم الاستيراد ✅'); } catch { showToast('ملف غير صالح'); } }; r.readAsText(file); }
+    function toggleSound() { soundOn = !soundOn; soundBtn.textContent = soundOn ? '📡 سونار نشط' : '🔇 سونار صامت'; }
+    function beep(freq, dur) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); const g = ctx.createGain(); o.type = 'sine'; o.frequency.value = freq; g.gain.value = 0.06; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur); } catch {} }
+    function toggleMatchTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; timerBtn.textContent = 'تشغيل المؤقت'; } else { timerInterval = setInterval(() => { matchSeconds++; matchTimerText.textContent = `⏱️ ${String(Math.floor(matchSeconds / 60)).padStart(2, '0')}:${String(matchSeconds % 60).padStart(2, '0')}`; }, 1000); timerBtn.textContent = 'إيقاف المؤقت'; } }
+    function toggleScoreLock() { scoreLocked = !scoreLocked; lockBtn.textContent = scoreLocked ? '🔒 مقفلة (L)' : '🔓 قفل النتيجة (L)'; document.querySelectorAll('.score-btn').forEach(b => b.disabled = scoreLocked); }
+    function toggleTvMode() { document.body.classList.remove('broadcast-mode'); document.body.classList.toggle('tv-mode'); }
+    function toggleBroadcastMode() { document.body.classList.remove('tv-mode'); document.body.classList.toggle('broadcast-mode'); }
+    function selectPlayerAccount(id) { selectedAccountId = id || ''; renderAccountCard(); }
+    function clearMyAccountFilter() { selectedAccountId = ''; myAccountSelect.value = ''; renderAccountCard(); }
+    function openAccountByNumber() { const p = state.allPlayers.find(x => Number(x.accountNo) === Number(accountNoInput.value)); if (!p) return showToast('رقم الحساب غير موجود'); selectedAccountId = p.id; myAccountSelect.value = p.id; renderAccountCard(); }
+    function copyMyAccountLink() { const p = getPlayer(selectedAccountId); if (!p) return showToast('اختر حساباً أولاً'); const u = new URL(location.href); u.searchParams.set('player', p.accountNo); navigator.clipboard?.writeText(u.toString()).catch(() => {}); showToast('تم نسخ رابط الحساب ✅'); }
+    function shareH2hCard() { const p0 = getPlayer(state.tableIds[0]), p1 = getPlayer(state.tableIds[1]); if (!p0 || !p1) return showToast('اختر لاعبين'); navigator.clipboard?.writeText(`🛰️ ${p0.name} (ELO ${p0.elo}) vs ${p1.name} (ELO ${p1.elo})`).catch(() => {}); showToast('تم نسخ مقارنة H2H ✅'); }
+    function shareChampionCard() { const top = getPlayer(state.league.championId) || [...state.allPlayers].sort((a, b) => (b.elo || 1000) - (a.elo || 1000))[0]; if (!top) return; navigator.clipboard?.writeText(`👑 بطل طاولة الملك: ${top.name} (ELO ${top.elo})`).catch(() => {}); showToast('تم نسخ بطاقة البطل ✅'); }
+    function copyLocalServerCmd() { navigator.clipboard?.writeText('npx serve .').catch(() => {}); showToast('تم نسخ npx serve .'); }
+
+    async function toggleCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop()); camStream = null;
+        camVideo.classList.remove('active'); camPlaceholder.style.display = 'block'; camHud.style.display = 'none';
+        camToggleBtn.textContent = 'تشغيل الكاميرا'; stopAiScoring(); return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) return showToast('الكاميرا غير مدعومة');
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : true, audio: false });
+        camVideo.srcObject = camStream; camVideo.classList.add('active'); camPlaceholder.style.display = 'none'; camHud.style.display = 'flex';
+        camToggleBtn.textContent = 'إيقاف الكاميرا';
+        await detectCameras(false);
+        if (hasCameraDevice && state.cameraRules.manualWhenPresent && state.cameraRules.disableAiOnCamera) stopAiScoring();
+        setupShotClock(); renderArena();
+      } catch { showToast('تعذر تشغيل الكاميرا'); }
+    }
+
+    function takeSnapshot() {
+      const c = document.createElement('canvas'); c.width = 320; c.height = 180;
+      const ctx = c.getContext('2d');
+      if (camStream && camVideo.videoWidth) ctx.drawImage(camVideo, 0, 0, c.width, c.height);
+      else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, c.width, c.height); ctx.fillStyle = '#fde68a'; ctx.fillText(`${state.scores[0]} - ${state.scores[1]}`, 130, 95); }
+      snapshots.unshift(c.toDataURL('image/jpeg', 0.8)); snapshots = snapshots.slice(0, 8); renderSnapshots();
+    }
+    function renderSnapshots() { snapStrip.innerHTML = snapshots.map(src => `<div class="snap-card"><img class="snap-thumb" src="${src}" onc
